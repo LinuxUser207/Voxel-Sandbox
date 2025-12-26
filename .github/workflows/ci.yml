@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-java:
+    name: Build Java Server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Compile Java server
+        run: |
+          javac java/GameServer.java
+
+  build-native:
+    name: Build Native Mesher
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ ubuntu-latest, macos-latest ]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build deps (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y build-essential
+      - name: Build native library
+        run: |
+          if [ "${{ matrix.os }}" = "macos-latest" ]; then
+            clang++ -shared -o native/libmesh_native.dylib native/mesh_native.cpp -fPIC
+          else
+            g++ -shared -o native/libmesh_native.so native/mesh_native.cpp -fPIC
+          fi
+      - name: Upload built native
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.os }}
+          path: native/libmesh_native.*

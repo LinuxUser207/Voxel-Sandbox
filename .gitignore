@@ -1,0 +1,12 @@
+# Java
+*.class
+out/
+
+# Unity
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+UserSettings/
+.vs/
