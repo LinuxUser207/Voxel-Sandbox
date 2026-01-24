@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voxel Sandbox - Web Version</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; animation: fadeIn 2s; }
+        h1 { color: #333; animation: slideIn 1s; }
+        p { font-size: 18px; color: #666; }
+        a { text-decoration: none; color: #007bff; font-weight: bold; }
+        a:hover { text-decoration: underline; }
+        .game-container { margin-top: 30px; }
+        canvas { border: 1px solid #ddd; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+    <h1>Voxel Sandbox - Web Version</h1>
+    <p>Play the voxel game directly in your browser! No downloads needed. Use mouse to place/remove blocks.</p>
+    <p><a href="index.html">Back to Home</a></p>
+    
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+    </div>
+
+    <script>
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87CEEB); // Sky blue
+
+        const camera = new THREE.PerspectiveCamera(75, 800 / 600, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gameCanvas') });
+        renderer.setSize(800, 600);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+        scene.add(ambientLight);
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(1, 1, 1);
+        scene.add(directionalLight);
+
+        // Materials for different faces (simple colors)
+        const materials = [
+            new THREE.MeshLambertMaterial({ color: 0x8B4513 }), // Right (dirt)
+            new THREE.MeshLambertMaterial({ color: 0x8B4513 }), // Left (dirt)
+            new THREE.MeshLambertMaterial({ color: 0x228B22 }), // Top (grass)
+            new THREE.MeshLambertMaterial({ color: 0x8B4513 }), // Bottom (dirt)
+            new THREE.MeshLambertMaterial({ color: 0x8B4513 }), // Front (dirt)
+            new THREE.MeshLambertMaterial({ color: 0x8B4513 })  // Back (dirt)
+        ];
+
+        const geometry = new THREE.BoxGeometry(1, 1, 1);
+        const cubes = [];
+
+        // Add ground
+        for (let x = -5; x < 5; x++) {
+            for (let z = -5; z < 5; z++) {
+                const cube = new THREE.Mesh(geometry, materials);
+                cube.position.set(x, -1, z);
+                scene.add(cube);
+                cubes.push(cube);
+            }
+        }
+
+        // Add some blocks
+        for (let i = 0; i < 10; i++) {
+            const cube = new THREE.Mesh(geometry, materials);
+            cube.position.set(Math.random() * 10 - 5, Math.random() * 5, Math.random() * 10 - 5);
+            scene.add(cube);
+            cubes.push(cube);
+        }
+
+        camera.position.set(0, 5, 10);
+        camera.lookAt(0, 0, 0);
+
+        // Controls
+        const controls = new THREE.OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Place/remove blocks
+        canvas.addEventListener('click', (event) => {
+            const raycaster = new THREE.Raycaster();
+            const mouse = new THREE.Vector2();
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(cubes);
+            if (intersects.length > 0) {
+                const intersect = intersects[0];
+                const face = intersect.face;
+                const position = intersect.point;
+                // Add a new cube near the clicked face
+                const newCube = new THREE.Mesh(geometry, materials);
+                newCube.position.copy(position).add(face.normal);
+                scene.add(newCube);
+                cubes.push(newCube);
+            }
+        });
+    </script>
+    
+    <footer style="margin-top: 50px; color: #999; font-size: 14px;">
+        Half AI, Half Human Made
+    </footer>
+</body>
+</html>

@@ -7,7 +7,8 @@ This repository contains a complete voxel game engine built with Unity (C# clien
 - **java/**: Java server for networking
 - **native/**: C++ meshing plugin
 - **python/**: Pygame version for simple 2D gameplay
-- **website/**: HTML download site
+- **web.html**: Browser-based version using Three.js
+- **index.html**: Main website with downloads
 
 Files created:
 - `README.md`
